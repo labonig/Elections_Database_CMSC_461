@@ -4,7 +4,7 @@ Email: laboni.goswami@hotmail.com
 
 
 
-###### **Description**
+### **Description**
 
 **-------------------------------------------------------------------**
 
@@ -12,7 +12,7 @@ This repo holds materials from project 1 of CMSC 461: Database Management System
 
 
 
-###### **Included Files**
+### **Included Files**
 
 **-------------------------------------------------------------------**
 
@@ -35,7 +35,7 @@ B.5, B.8
 
 
 
-###### **Excluded Files**
+### **Excluded Files**
 
 **-------------------------------------------------------------------**
 
@@ -49,7 +49,7 @@ Excluded files are WIPs.
 
 
 
-###### Running The Code
+### Running The Code
 
 **-------------------------------------------------------------------**
 
