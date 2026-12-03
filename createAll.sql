@@ -158,7 +158,7 @@ CREATE TABLE IF NOT EXISTS work_at
 
 -- Function that counts the number of YES/NO/ABSTAIN ballots for a given poll over a single voting center
 DELIMITER $$
-CREATE FUNCTION count_ballot_type_one_vc(	poll_name CHAR(4), 
+CREATE FUNCTION IF NOT EXISTS count_ballot_type_one_vc(	poll_name CHAR(4), 
 											vc_id CHAR(4),
 											ballot_type ENUM('YES','NO','ABSTAIN')
 										)
@@ -177,7 +177,7 @@ DELIMITER ;
 
 -- Function that counts the number of YES/NO/ABSTAIN ballots for a given poll over all voting centers
 DELIMITER $$
-CREATE FUNCTION count_ballot_type_all_vc(poll_name CHAR(4), ballot_type ENUM('YES','NO','ABSTAIN'))
+CREATE FUNCTION IF NOT EXISTS count_ballot_type_all_vc(poll_name CHAR(4), ballot_type ENUM('YES','NO','ABSTAIN'))
 	RETURNS INTEGER
     CONTAINS SQL READS SQL DATA
 BEGIN
@@ -192,7 +192,7 @@ DELIMITER ;
 
 -- Function that calculates the result of a poll ("YES", "NO", or "DRAW") in one voting center
 DELIMITER $$
-CREATE FUNCTION calc_poll_result_one_vc(poll_name CHAR(4), vc_id CHAR(4))
+CREATE FUNCTION IF NOT EXISTS calc_poll_result_one_vc(poll_name CHAR(4), vc_id CHAR(4))
 	RETURNS VARCHAR(4)
 	CONTAINS SQL READS SQL DATA
 BEGIN
@@ -215,7 +215,7 @@ DELIMITER ;
 
 -- Function that calculates the result of a poll ("YES", "NO", or "DRAW") over all voting centers
 DELIMITER $$
-CREATE FUNCTION calc_poll_result_overall(poll_name CHAR(4))
+CREATE FUNCTION IF NOT EXISTS calc_poll_result_overall(poll_name CHAR(4))
 	RETURNS VARCHAR(4)
 	CONTAINS SQL READS SQL DATA
 BEGIN
@@ -245,7 +245,7 @@ CREATE OR REPLACE VIEW poll_results AS
   
 -- Define a function for calculating the distance between two places in miles (pythagorean thm)
 DELIMITER $$
-CREATE FUNCTION calc_distance(start_x FLOAT, start_y FLOAT, end_x FLOAT, end_y FLOAT)
+CREATE FUNCTION IF NOT EXISTS calc_distance(start_x FLOAT, start_y FLOAT, end_x FLOAT, end_y FLOAT)
   RETURNS FLOAT
   CONTAINS SQL READS SQL DATA
 BEGIN
@@ -257,7 +257,7 @@ DELIMITER ;
   
 -- function that returns a full address
 DELIMITER $$
-CREATE FUNCTION format_address(street_num INT, street_name VARCHAR(20), city VARCHAR(20), state CHAR(2), zipcode CHAR(5))
+CREATE FUNCTION IF NOT EXISTS format_address(street_num INT, street_name VARCHAR(20), city VARCHAR(20), state CHAR(2), zipcode CHAR(5))
 	RETURNS VARCHAR(60)
 	CONTAINS SQL READS SQL DATA
 BEGIN
@@ -283,9 +283,8 @@ CREATE OR REPLACE VIEW distance AS
 	   (SELECT * FROM place WHERE (place.x, place.y) IN (SELECT end_x, end_y FROM far_from)) AS E,
        far_from;
   
-  
--- triggers to enforce constraints on modifying polls or operating periods.
--- A poll may be modified only if there are not any cast ballots (votes) for the poll. 
+
+-- A poll may be modified if only if no one has cast ballots (votes) for it. 
 DELIMITER $$
 CREATE TRIGGER modify_poll
 BEFORE UPDATE ON poll
@@ -298,7 +297,7 @@ BEGIN
 END $$
 DELIMITER ;
 
--- Polls with no registrations may be deleted.
+-- A poll may not be deleted if it has already been registered for.
 DELIMITER $$
 CREATE TRIGGER delete_poll
 BEFORE DELETE ON poll
@@ -377,5 +376,14 @@ BEGIN
 END $$
 DELIMITER ;
 
-
+-- Cast ballots can not be updated by anyone
+DELIMITER $$
+CREATE TRIGGER prevent_update_ballot
+BEFORE UPDATE ON cast_ballot_for
+FOR EACH ROW
+BEGIN
+	SIGNAL SQLSTATE '40007'
+    SET MESSAGE_TEXT = 'Error: Can not update an already cast ballot. Delete and re-insert the ballot instead.';
+END $$
+DELIMITER ;
 

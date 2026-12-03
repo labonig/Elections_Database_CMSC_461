@@ -22,6 +22,7 @@ DROP TRIGGER IF EXISTS delete_poll;
 DROP TRIGGER IF EXISTS check_registration_date;
 DROP TRIGGER IF EXISTS check_vc_not_residence;
 DROP TRIGGER IF EXISTS check_residence_not_vc;
+DROP TRIGGER IF EXISTS prevent_update_ballot;
 
 DROP VIEW IF EXISTS distance;
 DROP VIEW IF EXISTS poll_results;
